@@ -1,0 +1,37 @@
+# ivrit-ai's CTranslate2 wheels: Linux x86_64, CPython 3.10-3.13, with the official recipe
+# (ci.yml's build-python-wheels and python/tools/prepare_build_environment_linux.sh).
+name: ivrit wheels
+
+on:
+  push:
+    branches:
+      - ivrit-*
+  workflow_dispatch:
+
+jobs:
+  linux-x86_64:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Build wheels
+        uses: pypa/cibuildwheel@v3.2.1
+        with:
+          package-dir: python
+          output-dir: python/wheelhouse
+        env:
+          CIBW_ENVIRONMENT_PASS_LINUX: CIBW_ARCHS
+          CIBW_BEFORE_ALL_LINUX: python/tools/prepare_build_environment_linux.sh
+          CIBW_BEFORE_BUILD: pip install -r python/install_requirements.txt
+          CIBW_MANYLINUX_X86_64_IMAGE: manylinux_2_28
+          CIBW_ARCHS: x86_64
+          CIBW_BUILD: "cp310-* cp311-* cp312-* cp313-*"
+          CIBW_SKIP: "*-musllinux_*"
+
+      - name: Upload Python wheels
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-wheels-linux-x86_64
+          path: python/wheelhouse

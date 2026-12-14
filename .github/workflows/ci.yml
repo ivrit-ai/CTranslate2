@@ -1,14 +1,8 @@
 name: CI
 
+# ivrit-ai: this branch builds its wheels with ivrit-wheels.yml; the full CI runs only by hand.
 on:
-  push:
-    branches:
-      - "**"
-    tags:
-      - v*
-  pull_request:
-    branches:
-      - master
+  workflow_dispatch:
 
 jobs:
   build-and-test-cpp-x86_64:
